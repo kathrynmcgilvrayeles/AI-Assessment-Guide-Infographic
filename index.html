@@ -1,95 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Assessment Guide for L&D</title>
     
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Tailwind Configuration -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         brand: {
-                            dark: '#1f2a52',     /* Dark Blue */
-                            teal: '#00bec7',     /* Teal */
-                            lightcyan: '#d2f0f0',/* Light Cyan */
-                            grey: '#8fa1a6',     /* Grey/Blue-Grey */
-                            lightteal: '#aed9d9' /* Light Teal */
+                            dark: '#1f2a52',
+                            teal: '#00bec7',
+                            lightteal: '#d2f0f0',
+                            grey: '#8fa1a6',
+                            ice: '#aed9d9'
                         }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 25px -5px rgba(31, 42, 82, 0.1), 0 8px 10px -6px rgba(31, 42, 82, 0.1)',
                     }
                 }
             }
         }
     </script>
 
-    <!-- Custom Styles for Animations -->
     <style>
-        body {
-            background-color: #f8fafc;
-            color: #1f2a52;
+        /* Fluid Grid */
+        .auto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
         }
-        
-        /* Ultra-compact Hover Card Transitions */
+
+        /* Card Overlap & Flip Logic */
         .term-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 190px;
+            border-radius: 0.5rem;
             cursor: pointer;
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-            height: 125px; /* Drastically reduced height to prevent scrolling */
-            position: relative;
-            background-color: #fff;
+            transition: all 0.3s ease;
         }
 
         .term-front, .term-back {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: absolute;
-            inset: 0;
+            grid-area: 1 / 1; 
             width: 100%;
             height: 100%;
+            border-radius: 0.5rem;
         }
 
         .term-front {
-            opacity: 1;
-            transform: translateY(0);
-            z-index: 10;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 1rem;
+            gap: 1rem;
+            z-index: 10;
+            background: white;
+            transition: opacity 0.3s ease;
         }
 
         .term-back {
-            opacity: 0;
-            transform: translateY(10px);
-            pointer-events: none;
-            z-index: 20;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 0.75rem;
-            overflow-y: auto;
+            padding: 1.5rem;
+            background-color: #f4fbfc; 
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 20;
         }
-        
+
         .term-card:hover .term-front,
         .term-card:focus-within .term-front {
             opacity: 0;
-            transform: translateY(-10px);
+            pointer-events: none;
         }
 
         .term-card:hover .term-back,
@@ -99,292 +90,334 @@
             pointer-events: auto;
         }
 
-        /* Tiny custom scrollbar */
-        .term-back::-webkit-scrollbar { width: 3px; }
-        .term-back::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 3px; }
+        /* Tab Animations */
+        .tab-content { display: none; }
+        .tab-content.active { 
+            display: block; 
+            animation: fadeIn 0.4s ease-out forwards; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(5px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .print-heading { display: none; }
 
         /* Print Styles for PDF Export */
         @media print {
-            body { background-color: #fff; padding: 0; display: block; }
-            main { max-width: 100%; padding: 0; margin: 0; }
-            .grid { display: block; }
-            .bg-white { box-shadow: none !important; margin-bottom: 2rem; border: 1px solid #e2e8f0; }
+            body { background-color: #fff; padding: 0; }
+            .bg-gray-50 { background-color: #fff !important; }
+            .auto-grid { display: block; }
+            
+            /* Reveal all tabs for print */
+            .tab-nav { display: none !important; }
+            .tab-content { display: block !important; opacity: 1 !important; transform: none !important; margin-bottom: 2rem; padding: 0 !important; }
+            .print-heading { display: flex !important; }
+            .module-container { border: none !important; box-shadow: none !important; }
+
             .term-card { 
+                display: flex !important; 
+                flex-direction: row; 
                 height: auto !important; 
-                page-break-inside: avoid; 
-                box-shadow: none !important; 
-                margin-bottom: 0.75rem;
-                display: flex;
-                flex-direction: row;
-                background-color: #fff !important;
+                min-height: auto !important;
+                margin-bottom: 1rem;
+                page-break-inside: avoid;
+                border: 1px solid #d2f0f0;
             }
             .term-front, .term-back {
-                position: relative !important;
+                position: relative;
                 opacity: 1 !important;
                 transform: none !important;
+                pointer-events: auto;
             }
             .term-front { 
-                width: 30%; 
-                border-right: 1px solid #e2e8f0; 
+                flex: 0 0 30%; 
+                border-right: 1px solid #d2f0f0; 
+                background-color: #fff !important;
                 padding: 1rem !important;
-                background-color: #f8fafc !important;
             }
             .term-back { 
-                width: 70%; 
-                padding: 1rem !important; 
-                overflow: visible !important;
+                flex: 1; 
                 background-color: transparent !important;
+                padding: 1rem !important;
             }
             .no-print { display: none !important; }
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col items-center justify-center font-sans py-6">
+<body class="antialiased font-sans text-gray-800 bg-white">
 
-    <!-- Compact Interactive Infographic Section -->
-    <main class="w-full max-w-6xl px-4 mx-auto flex-grow flex flex-col justify-center">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+    <main class="w-full max-w-6xl mx-auto p-4 sm:p-6">
+        
+        <!-- Header & Instructions -->
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 no-print">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-brand-dark tracking-tight">AI Assessment Design</h1>
+                <p class="text-sm text-brand-grey mt-1">Quality standards framework for L&D</p>
+            </div>
+            <div class="inline-flex items-center gap-2 bg-[#f4fbfc] border border-brand-lightteal px-4 py-2.5 rounded-full shadow-sm">
+                <i class="fa-regular fa-hand-pointer text-brand-teal text-lg animate-pulse"></i> 
+                <span class="text-[13px] font-medium text-brand-dark">Select a tab and hover cards to explore</span>
+            </div>
+        </div>
+
+        <!-- Unified Module Container -->
+        <div class="bg-white border border-brand-lightteal rounded-xl shadow-sm overflow-hidden module-container">
+            
+            <!-- Tab Navigation -->
+            <div class="flex flex-col sm:flex-row border-b border-brand-lightteal bg-white no-print tab-nav" role="tablist">
+                <button class="tab-btn active flex-1 px-5 py-4 text-[14px] font-bold border-b-[3px] border-brand-teal text-brand-teal bg-brand-lightteal/10 transition-all duration-200 text-left sm:text-center" data-target="pillar-1" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-bullseye mr-2"></i>Design & Delivery
+                </button>
+                <button class="tab-btn flex-1 px-5 py-4 text-[14px] font-bold border-b-[3px] border-transparent text-brand-grey hover:text-brand-dark hover:bg-gray-50 transition-all duration-200 text-left sm:text-center" data-target="pillar-2" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-shield-halved mr-2"></i>Governance & Trust
+                </button>
+                <button class="tab-btn flex-1 px-5 py-4 text-[14px] font-bold border-b-[3px] border-transparent text-brand-grey hover:text-brand-dark hover:bg-gray-50 transition-all duration-200 text-left sm:text-center" data-target="pillar-3" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-user-check mr-2"></i>Human Accountability
+                </button>
+            </div>
 
             <!-- PILLAR 1: Design & Delivery -->
-            <div class="bg-white rounded-xl shadow-sm border-t-4 border-brand-teal flex flex-col overflow-hidden">
-                <div class="px-4 py-3 bg-brand-lightcyan bg-opacity-30 border-b border-brand-lightcyan">
-                    <h2 class="text-sm uppercase tracking-wider font-bold text-brand-dark flex items-center gap-2">
-                        <i class="fa-solid fa-bullseye text-brand-teal text-lg"></i> Design & Delivery
-                    </h2>
-                </div>
+            <div id="pillar-1" class="tab-content active p-5 sm:p-8 bg-gray-50/40">
                 
-                <div class="p-3 flex-grow flex flex-col gap-2 bg-gray-50">
-                    
-                    <!-- Term 1 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-puzzle-piece text-[22px] text-brand-teal opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Appropriate</h3>
+                <div class="print-heading items-center gap-3 border-b border-brand-lightteal/50 pb-3 mb-6">
+                    <i class="fa-solid fa-bullseye text-brand-teal text-xl"></i>
+                    <h2 class="text-lg font-bold text-brand-dark uppercase tracking-wider">Design & Delivery</h2>
+                </div>
+
+                <div class="auto-grid">
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-puzzle-piece text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Appropriate</h3>
                         </div>
-                        <div class="term-back bg-brand-lightcyan bg-opacity-10">
-                            <p class="text-[11px] text-brand-grey border-b border-brand-lightteal pb-1 mb-1 leading-tight">
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
                                 <strong class="text-brand-dark">Def:</strong> Suitable or fitting for a particular purpose.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
                                 Ensure the assessment method is genuinely fit for purpose. AI should enhance measurement, not be a default.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 2 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-crosshairs text-[22px] text-brand-teal opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Accurate</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-crosshairs text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Accurate</h3>
                         </div>
-                        <div class="term-back bg-brand-lightcyan bg-opacity-10">
-                            <p class="text-[11px] text-brand-grey border-b border-brand-lightteal pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> Exactly conforming to truth, rule or standard.
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> Exactly conforming to truth, to a standard or rule.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Assessment outcomes must conform to truth. AI grading engines must be regularly validated to ensure no bias or error.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Term 3 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-layer-group text-[22px] text-brand-teal opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center leading-tight">Reliable &<br>Consistent</h3>
-                        </div>
-                        <div class="term-back bg-brand-lightcyan bg-opacity-10">
-                            <p class="text-[11px] text-brand-grey border-b border-brand-lightteal pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> Trustworthy; constantly adhering to principles.
-                            </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Assessments must yield stable, fair results over time. Evaluate every learner against the same steady principles.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Assessment outcomes must conform to truth. AI grading engines must be validated to ensure they are free from error or bias.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 4 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-chart-line text-[22px] text-brand-teal opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Effective</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-layer-group text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Reliable &<br>Consistent</h3>
                         </div>
-                        <div class="term-back bg-brand-lightcyan bg-opacity-10">
-                            <p class="text-[11px] text-brand-grey border-b border-brand-lightteal pb-1 mb-1 leading-tight">
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> Trustworthy; fixed; firm; constantly adhering to principles.
+                            </p>
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Must yield trustworthy results over time. Ensure AI models evaluate every learner against the same steady principles.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-chart-line text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Effective</h3>
+                        </div>
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
                                 <strong class="text-brand-dark">Def:</strong> Producing the intended or expected result.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
                                 The assessment must produce practical results—actually proving that the learner can perform the job.
                             </p>
                         </div>
                     </div>
-
                 </div>
             </div>
 
             <!-- PILLAR 2: Governance & Trust -->
-            <div class="bg-white rounded-xl shadow-sm border-t-4 border-brand-grey flex flex-col overflow-hidden">
-                <div class="px-4 py-3 bg-brand-grey bg-opacity-10 border-b border-gray-100">
-                    <h2 class="text-sm uppercase tracking-wider font-bold text-brand-dark flex items-center gap-2">
-                        <i class="fa-solid fa-shield-halved text-brand-grey text-lg"></i> Governance & Trust
-                    </h2>
-                </div>
+            <div id="pillar-2" class="tab-content p-5 sm:p-8 bg-gray-50/40">
                 
-                <div class="p-3 flex-grow flex flex-col gap-2 bg-gray-50">
+                <div class="print-heading items-center gap-3 border-b border-brand-lightteal/50 pb-3 mb-6">
+                    <i class="fa-solid fa-shield-halved text-brand-teal text-xl"></i>
+                    <h2 class="text-lg font-bold text-brand-dark uppercase tracking-wider">Governance & Trust</h2>
+                </div>
 
-                    <!-- Term 1 -->
-                    <div class="border border-gray-200 rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-cubes text-[22px] text-brand-grey opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Robust</h3>
+                <div class="auto-grid">
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-cube text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Robust</h3>
                         </div>
-                        <div class="term-back bg-brand-grey bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> Able to withstand critical analysis & variation.
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> Vigorous, able to withstand critical analysis & variation.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
                                 Assessments must remain functional and fair even when learners use varied AI tools or attempt to bypass guardrails.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 2 -->
-                    <div class="border border-gray-200 rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-scale-balanced text-[22px] text-brand-grey opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center leading-tight">Defensible &<br>Justifiable</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-landmark text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Defensible &<br>Justifiable</h3>
                         </div>
-                        <div class="term-back bg-brand-grey bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
                                 <strong class="text-brand-dark">Def:</strong> Capable of being shown to be right.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Every decision—from using AI in grading to banning certain tools—must be defendable to stakeholders and regulators.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Every decision must be capable of being shown to be right to stakeholders and regulators.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 3 -->
-                    <div class="border border-gray-200 rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-lock text-[22px] text-brand-grey opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Safeguard</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-lock text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Safeguard</h3>
                         </div>
-                        <div class="term-back bg-brand-grey bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> Something serving as a protection or defence.
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> Serving as a protection or defence for ensuring safety.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Put clear measures in place to protect data privacy, prevent cheating, and ensure a safe assessment environment.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Term 4 -->
-                    <div class="border border-gray-200 rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-eye text-[22px] text-brand-grey opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Oversight</h3>
-                        </div>
-                        <div class="term-back bg-brand-grey bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> To notice or take into account; avoid omission.
-                            </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Establish clear processes to monitor AI outputs and catch inadvertent errors before they impact a learner.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Put clear measures in place to protect data privacy, prevent cheating, and ensure a safe environment.
                             </p>
                         </div>
                     </div>
 
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-eye text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Oversight</h3>
+                        </div>
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> To notice or take into account.
+                            </p>
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Establish processes to monitor AI outputs and catch systemic biases before they impact a learner's record.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- PILLAR 3: Human Accountability -->
-            <div class="bg-white rounded-xl shadow-sm border-t-4 border-brand-dark flex flex-col overflow-hidden">
-                <div class="px-4 py-3 bg-brand-lightteal bg-opacity-30 border-b border-brand-lightteal">
-                    <h2 class="text-sm uppercase tracking-wider font-bold text-brand-dark flex items-center gap-2">
-                        <i class="fa-solid fa-user-tie text-brand-dark text-lg"></i> Accountability
-                    </h2>
-                </div>
+            <div id="pillar-3" class="tab-content p-5 sm:p-8 bg-gray-50/40">
                 
-                <div class="p-3 flex-grow flex flex-col gap-2 bg-gray-50">
+                <div class="print-heading items-center gap-3 border-b border-brand-lightteal/50 pb-3 mb-6">
+                    <i class="fa-solid fa-user-check text-brand-teal text-xl"></i>
+                    <h2 class="text-lg font-bold text-brand-dark uppercase tracking-wider">Human Accountability</h2>
+                </div>
 
-                    <!-- Term 1 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-clipboard-check text-[22px] text-brand-dark opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Should <span class="block text-[11px] font-normal opacity-70 mt-0.5">(Obligation)</span></h3>
+                <div class="auto-grid">
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-hand-paper text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Should &<br>Intervene</h3>
                         </div>
-                        <div class="term-back bg-brand-dark bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> Indicating obligation.
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
+                                <strong class="text-brand-dark">Def:</strong> Indicating obligation; to come between in action.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Define clear ethical obligations for L&D teams and learners regarding the transparency and honesty of AI usage.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Define ethical rules. L&D must be ready to step in and override automated systems if disputed.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 2 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-hand-holding-hand text-[22px] text-brand-dark opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Intervene</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-user-shield text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Accountable</h3>
                         </div>
-                        <div class="term-back bg-brand-dark bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
-                                <strong class="text-brand-dark">Def:</strong> To come between in action; intercede.
-                            </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Establish "human-in-the-loop" protocols. Be ready to mediate or override systems if an AI grade is disputed.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Term 3 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-user-check text-[22px] text-brand-dark opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center">Accountable</h3>
-                        </div>
-                        <div class="term-back bg-brand-dark bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
                                 <strong class="text-brand-dark">Def:</strong> Responsible, capable of being explained.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Decisions must be transparent. If an AI gives a grade, L&D must be able to explain exactly why and how.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Decisions must be transparent. If an AI grades a learner, L&D must be able to explain exactly why and how.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Term 4 -->
-                    <div class="border border-brand-lightteal rounded-lg shadow-sm hover:shadow-md term-card" tabindex="0">
-                        <div class="term-front flex-col gap-1.5">
-                            <i class="fa-solid fa-rotate text-[22px] text-brand-dark opacity-80"></i>
-                            <h3 class="text-base font-bold text-brand-dark text-center leading-tight">Ensure &<br>Active</h3>
+                    <div class="border border-brand-lightteal shadow-sm hover:shadow-md hover:border-brand-teal term-card group bg-white" tabindex="0">
+                        <div class="term-front">
+                            <i class="fa-solid fa-check-double text-[40px] text-brand-teal group-hover:scale-110 transition-transform duration-300"></i>
+                            <h3 class="text-[17px] font-bold text-brand-dark text-center leading-tight px-2">Ensure &<br>Active</h3>
                         </div>
-                        <div class="term-back bg-brand-dark bg-opacity-5">
-                            <p class="text-[11px] text-brand-grey border-b border-gray-200 pb-1 mb-1 leading-tight">
+                        <div class="term-back">
+                            <p class="text-[14px] text-brand-grey border-b border-brand-lightteal pb-2 mb-3 leading-relaxed">
                                 <strong class="text-brand-dark">Def:</strong> To make sure. Constantly engaged, causing change.
                             </p>
-                            <p class="text-[11px] text-brand-dark font-medium leading-tight">
-                                Take proactive steps for integrity. Remain engaged, updating assessment strategies to stay relevant as AI changes.
+                            <p class="text-[14px] text-brand-dark font-medium leading-relaxed">
+                                Take proactive steps for integrity. Actively update assessment strategies to stay relevant as AI changes.
                             </p>
                         </div>
                     </div>
-
                 </div>
             </div>
 
         </div>
-        
+
         <!-- Download PDF Section -->
-        <div class="mt-8 text-center no-print">
-            <button onclick="window.print()" class="inline-flex items-center gap-2 px-6 py-2.5 bg-brand-dark text-white rounded-full hover:bg-brand-teal transition-colors duration-300 shadow-md font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:ring-offset-2">
-                <i class="fa-solid fa-download"></i> Download as PDF
+        <div class="mt-8 text-left sm:text-center no-print">
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-dark text-white rounded-lg hover:bg-brand-teal transition-colors duration-300 shadow-sm font-semibold text-[14px] focus:outline-none focus:ring-2 focus:ring-brand-teal focus:ring-offset-2">
+                <i class="fa-solid fa-download"></i> Download full guide as PDF
             </button>
-            <p class="text-[11px] text-brand-grey mt-2">Uses your browser's print dialog. Select "Save to PDF".</p>
         </div>
+
     </main>
+
+    <script>
+        function switchTab(targetId) {
+            // Update Tab Buttons Styling
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.getAttribute('data-target') === targetId) {
+                    btn.classList.add('border-brand-teal', 'text-brand-teal', 'bg-brand-lightteal/10');
+                    btn.classList.remove('border-transparent', 'text-brand-grey', 'hover:text-brand-dark', 'hover:bg-gray-50');
+                    btn.setAttribute('aria-selected', 'true');
+                } else {
+                    btn.classList.remove('border-brand-teal', 'text-brand-teal', 'bg-brand-lightteal/10');
+                    btn.classList.add('border-transparent', 'text-brand-grey', 'hover:text-brand-dark', 'hover:bg-gray-50');
+                    btn.setAttribute('aria-selected', 'false');
+                }
+            });
+
+            // Update Content Panels
+            document.querySelectorAll('.tab-content').forEach(panel => {
+                if(panel.id === targetId) {
+                    panel.classList.add('active');
+                } else {
+                    panel.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize click listeners for tabs
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-target')));
+            });
+        });
+    </script>
 </body>
 </html>
